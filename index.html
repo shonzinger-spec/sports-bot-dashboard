@@ -1,0 +1,493 @@
+<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Bet journal status</title><meta name='claude:search' content='A sports betting dashboard and bet journal summary: today's profit or loss, money spent on bets per day, win rate, bets needed per day, and a paper test of a betting model's picks. Cards with green and red numbers above day-by-day tables, plus status notes.'><style>:root{--bg:#f6f7f9;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;
+--pos:#15803d;--posbg:#dcfce7;--neg:#b91c1c;--negbg:#fee2e2;--accent:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+header.top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+h1{font-size:26px;margin:0}
+.sub{color:var(--muted);margin:4px 0 0}
+nav a{margin-left:16px;color:var(--accent);text-decoration:none;font-weight:600}
+nav a.here{color:var(--ink);pointer-events:none}
+h2{font-size:21px;margin:38px 0 4px}
+h3{font-size:16px;margin:22px 0 6px}
+.lead{color:var(--muted);margin:0 0 12px;max-width:840px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.card .value{font-size:32px;font-weight:750;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.card .explain{font-size:13px;color:var(--muted)}
+.card.wide{grid-column:1/-1}
+.card.wide .value{font-size:24px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0}
+.panel p{margin:6px 0}.panel ul{margin:6px 0;padding-left:20px}
+.howto{background:#eff6ff;border-color:#bfdbfe}
+.warn{background:#fff8e1;border-color:#f0d98a}
+.tablebox{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto;margin:10px 0 18px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{background:#f9fafb;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.l,th.l{text-align:left}
+td.wrap{white-space:normal;min-width:180px}
+tr:last-child td{border-bottom:0}
+tr.roll td{font-weight:650;background:#fafbfc}
+table.stats td:nth-child(-n+3){text-align:left}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.win{background:var(--posbg);color:var(--pos)}.pill.loss{background:var(--negbg);color:var(--neg)}
+.pill.push,.pill.open,.pill.void{background:#eef2f7;color:#475569}
+.badge{display:inline-block;padding:1px 7px;border-radius:8px;font-size:12px;font-weight:700}
+.edge{background:#d1f5d8;color:#0b6b22}.none{background:#eee;color:#555}
+.small{font-size:12px;color:var(--muted)}
+details.more{margin-top:34px}
+details.more>summary{cursor:pointer;font-size:19px;font-weight:700;padding:10px 0}
+dl.gloss{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0}
+dl.gloss dt{font-weight:700}dl.gloss dd{margin:0;color:#374151}
+form.entry{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}
+label{display:block;font-size:13px;font-weight:600;color:#374151}
+.hint{display:block;font-weight:400;color:var(--muted);font-size:12px}
+input,select{width:100%;padding:9px 10px;border:1px solid #d1d5db;border-radius:9px;font:inherit;background:#fff;margin-top:3px}
+button{padding:9px 14px;border:0;border-radius:9px;background:var(--accent);color:#fff;font:inherit;font-weight:650;cursor:pointer}
+button.mini{padding:4px 10px;font-size:13px}
+button.win{background:var(--pos)}button.loss{background:var(--neg)}button.push,button.ghost{background:#e2e8f0;color:#334155}
+form.inline{display:inline;margin:0 2px}
+form.goal{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+form.goal input{width:120px}
+.msg{padding:10px 14px;border-radius:10px;margin:14px 0;font-weight:600}
+.msg.ok{background:var(--posbg);color:var(--pos)}.msg.err{background:var(--negbg);color:var(--neg)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 4px}
+.cal .dow{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;
+font-weight:700;text-align:center}
+.cal .day{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;
+min-height:64px;font-variant-numeric:tabular-nums}
+.cal .day.pos{background:var(--posbg);border-color:#bbf7d0}
+.cal .day.neg{background:var(--negbg);border-color:#fecaca}
+.cal .day.blank{background:transparent;border:0}
+.cal .day.today{outline:2px solid var(--accent)}
+.cal .d{font-size:12px;color:var(--muted)}
+.cal .p{font-weight:750;font-size:15px}
+.cal .wl{font-size:11px;color:var(--muted)}
+.cal .day.pos .p{color:var(--pos)}.cal .day.neg .p{color:var(--neg)}
+.curve{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.curve svg{width:100%;height:auto;display:block}
+
+.health{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.health.ok{background:var(--posbg);border-color:#bbf7d0}
+.health.fail{background:var(--negbg);border-color:#fecaca}
+.health ul{flex-basis:100%;margin:4px 0 0}
+</style></head><body><div id='live' class='panel' hidden></div><div class='wrap'><div class='panel warn'><b>Snapshot made Fri Dec 18, 2026 01:20 PM Toronto time.</b> Opened in Claude with Google Drive connected, this page loads the hourly copy from your Drive instead. Your bet journal on your Mac (Bet Journal.command) is always current, and its 'My bets' link only works on your Mac.</div>
+<header class='top'><div><h1>Sports betting dashboard</h1><p class='sub'>Updated Fri Dec 18, 2026 01:20 PM Toronto time.</p></div><nav><a href='http://127.0.0.1:8765/'>My bets</a></nav></header>
+<div id='stale' class='panel health fail' style='display:none'><b>&#10007; This page is out of date.</b> <span id='staleage'></span> The Mac may be asleep or offline, or the publish task stopped.</div><script>(function(){var t=Date.parse('2026-12-18T18:20:02Z');var h=(Date.now()-t)/36e5;if(h>13){var e=document.getElementById('stale');e.style.display='';document.getElementById('staleage').textContent='Last updated '+Math.round(h)+' hours ago.';}})();</script><div class='panel health warn'><b>! 1 of 30 checks needs a look</b> <span class='small'>(checked 1:20 PM)</span><ul><li><b>published to claude.ai</b>: last published 29 h ago; the page still shows the hourly Google Drive copy when opened in Claude</li></ul></div>
+<div class='panel howto'><b>How to read this page:</b> <span class='pos'><b>green</b></span> is money made, <span class='neg'><b>red</b></span> is money lost. The model's picks are paper money only. A few weeks of results is mostly luck.</div>
+<h2>Today's picks <span class='small'>Friday Dec 18</span></h2>
+<p class='lead'>60 picks, 0 won, 0 lost, 60 not finished. Paper result so far: <b class=''>$0.00</b>.</p>
+<div class='tablebox'><table><tr><th class='l'>Time</th><th class='l'>Game</th><th class='l'>Pick</th><th>Odds</th><th class='l'>Score</th><th class='l'>Result</th><th>$1.00 bet</th></tr>
+<tr><td class='l'>12:30 PM</td><td class='l'>SOCCER: LAZ at FRO</td><td class='l'>LAZ to win</td><td>+110</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>12:30 PM</td><td class='l'>SOCCER: LAZ at FRO</td><td class='l'>Under 3.5 total goals</td><td>-105</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>1:00 PM</td><td class='l'>NHL: CHI at OTT</td><td class='l'>OTT to win</td><td>-355</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>1:00 PM</td><td class='l'>NHL: CHI at OTT</td><td class='l'>Over 5.5 total goals</td><td>-115</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>2:30 PM</td><td class='l'>SOCCER: SVW at MUN</td><td class='l'>MUN to win</td><td>-285</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>2:30 PM</td><td class='l'>SOCCER: SVW at MUN</td><td class='l'>Over 3.5 total goals</td><td>-140</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>2:45 PM</td><td class='l'>SOCCER: INT at LEC</td><td class='l'>INT to win</td><td>-370</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>2:45 PM</td><td class='l'>SOCCER: INT at LEC</td><td class='l'>Under 3.5 total goals</td><td>-120</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: OKC at CHA</td><td class='l'>OKC to win</td><td>-151</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: OKC at CHA</td><td class='l'>CHA +3.5 points</td><td>-111</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: OKC at CHA</td><td class='l'>Over 213.5 total points</td><td>-108</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: GS at TOR</td><td class='l'>TOR to win</td><td>-112</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: GS at TOR</td><td class='l'>TOR -1.5 points</td><td>-104</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: GS at TOR</td><td class='l'>Over 223.5 total points</td><td>-110</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: NY at WSH</td><td class='l'>NY to win</td><td>-255</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: NY at WSH</td><td class='l'>NY -7.5 points</td><td>-103</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: NY at WSH</td><td class='l'>Over 219.5 total points</td><td>-110</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: NSH at NYR</td><td class='l'>NYR to win</td><td>-102</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: NSH at NYR</td><td class='l'>Under 6.5 total goals</td><td>-122</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: DET at PHI</td><td class='l'>PHI to win</td><td>-175</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: DET at PHI</td><td class='l'>Over 5.5 total goals</td><td>-130</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: SEA at PIT</td><td class='l'>PIT to win</td><td>-185</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: SEA at PIT</td><td class='l'>Under 6.5 total goals</td><td>-110</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NBA: ORL at BKN</td><td class='l'>ORL to win</td><td>-178</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NBA: ORL at BKN</td><td class='l'>BKN +4.5 points</td><td>-115</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NBA: ORL at BKN</td><td class='l'>Over 214.5 total points</td><td>-106</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NBA: UTAH at BOS</td><td class='l'>BOS to win</td><td>-610</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NBA: UTAH at BOS</td><td class='l'>BOS -12.5 points</td><td>-112</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NBA: UTAH at BOS</td><td class='l'>Over 222.5 total points</td><td>-107</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NBA: CLE at DET</td><td class='l'>DET to win</td><td>-110</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NBA: CLE at DET</td><td class='l'>DET -1.5 points</td><td>+100</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NBA: CLE at DET</td><td class='l'>Over 222.5 total points</td><td>-110</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NHL: MTL at BUF</td><td class='l'>BUF to win</td><td>-102</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NHL: MTL at BUF</td><td class='l'>Under 6.5 total goals</td><td>-115</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: HOU at MEM</td><td class='l'>HOU to win</td><td>-195</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: HOU at MEM</td><td class='l'>MEM +4.5 points</td><td>-112</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: HOU at MEM</td><td class='l'>Over 221.5 total points</td><td>-108</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: LAC at MIA</td><td class='l'>MIA to win</td><td>-467</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: LAC at MIA</td><td class='l'>LAC +11.5 points</td><td>-117</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: LAC at MIA</td><td class='l'>Over 230.5 total points</td><td>-107</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: PHX at MIL</td><td class='l'>PHX to win</td><td>-229</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: PHX at MIL</td><td class='l'>MIL +6.5 points</td><td>-105</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: PHX at MIL</td><td class='l'>Over 227.5 total points</td><td>-110</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: LAL at MIN</td><td class='l'>MIN to win</td><td>-110</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: LAL at MIN</td><td class='l'>MIN -1.5 points</td><td>+100</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: LAL at MIN</td><td class='l'>Over 225.5 total points</td><td>-105</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: SAC at NO</td><td class='l'>NO to win</td><td>-333</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: SAC at NO</td><td class='l'>SAC +8.5 points</td><td>-115</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: SAC at NO</td><td class='l'>Over 232.5 total points</td><td>-113</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: CHI at SA</td><td class='l'>SA to win</td><td>-599</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: CHI at SA</td><td class='l'>CHI +13.5 points</td><td>-117</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NBA: CHI at SA</td><td class='l'>Over 224.5 total points</td><td>-115</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NHL: ANA at MIN</td><td class='l'>MIN to win</td><td>-198</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NHL: ANA at MIN</td><td class='l'>Under 6.5 total goals</td><td>+102</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>9:00 PM</td><td class='l'>NHL: CAR at COL</td><td class='l'>CAR to win</td><td>-125</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>9:00 PM</td><td class='l'>NHL: CAR at COL</td><td class='l'>Under 6.5 total goals</td><td>-102</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>9:00 PM</td><td class='l'>SOCCER: NE at VAN</td><td class='l'>VAN to win</td><td>-210</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>9:00 PM</td><td class='l'>SOCCER: NE at VAN</td><td class='l'>Over 2.5 total goals</td><td>-155</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>10:00 PM</td><td class='l'>NHL: NYI at VGK</td><td class='l'>VGK to win</td><td>-185</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr>
+<tr><td class='l'>10:00 PM</td><td class='l'>NHL: NYI at VGK</td><td class='l'>Under 6.5 total goals</td><td>-130</td><td class='l'></td><td class='l'><span class='pill open'>Not finished</span></td><td class=''><b></b></td></tr></table></div>
+<details class='more'><summary>Yesterday: 28 picks, 16 won, 12 lost, <span class='neg'>-$0.44</span></summary><div class='tablebox'><table><tr><th class='l'>Time</th><th class='l'>Game</th><th class='l'>Pick</th><th>Odds</th><th class='l'>Score</th><th class='l'>Result</th><th>$1.00 bet</th></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: POR at IND</td><td class='l'>POR to win</td><td>-129</td><td class='l'>POR 108 - 100 IND</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.78</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: POR at IND</td><td class='l'>IND +2.5 points</td><td>-117</td><td class='l'>POR 108 - 100 IND</td><td class='l'><span class='pill loss'>Lost</span></td><td class='neg'><b>-$1.00</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: POR at IND</td><td class='l'>Over 227.5 total points</td><td>-115</td><td class='l'>POR 108 - 100 IND</td><td class='l'><span class='pill loss'>Lost</span></td><td class='neg'><b>-$1.00</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: DAL at PHI</td><td class='l'>PHI to win</td><td>-299</td><td class='l'>DAL 108 - 111 PHI</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.33</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: DAL at PHI</td><td class='l'>DAL +8.5 points</td><td>-118</td><td class='l'>DAL 108 - 111 PHI</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.85</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NBA: DAL at PHI</td><td class='l'>Over 225.5 total points</td><td>-107</td><td class='l'>DAL 108 - 111 PHI</td><td class='l'><span class='pill loss'>Lost</span></td><td class='neg'><b>-$1.00</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: STL at BOS</td><td class='l'>BOS to win</td><td>-130</td><td class='l'>STL 5 - 3 BOS</td><td class='l'><span class='pill loss'>Lost</span></td><td class='neg'><b>-$1.00</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: STL at BOS</td><td class='l'>Under 6.5 total goals</td><td>-115</td><td class='l'>STL 5 - 3 BOS</td><td class='l'><span class='pill loss'>Lost</span></td><td class='neg'><b>-$1.00</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: SEA at CBJ</td><td class='l'>CBJ to win</td><td>-170</td><td class='l'>SEA 3 - 4 CBJ</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.59</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: SEA at CBJ</td><td class='l'>Under 6.5 total goals</td><td>-125</td><td class='l'>SEA 3 - 4 CBJ</td><td class='l'><span class='pill loss'>Lost</span></td><td class='neg'><b>-$1.00</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: LA at PIT</td><td class='l'>PIT to win</td><td>-122</td><td class='l'>LA 3 - 2 PIT</td><td class='l'><span class='pill loss'>Lost</span></td><td class='neg'><b>-$1.00</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: LA at PIT</td><td class='l'>Under 6.5 total goals</td><td>-122</td><td class='l'>LA 3 - 2 PIT</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.82</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: CGY at TB</td><td class='l'>TB to win</td><td>-225</td><td class='l'>CGY 3 - 4 TB</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.44</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: CGY at TB</td><td class='l'>Under 6.5 total goals</td><td>-130</td><td class='l'>CGY 3 - 4 TB</td><td class='l'><span class='pill loss'>Lost</span></td><td class='neg'><b>-$1.00</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: DET at WSH</td><td class='l'>WSH to win</td><td>-198</td><td class='l'>DET 4 - 1 WSH</td><td class='l'><span class='pill loss'>Lost</span></td><td class='neg'><b>-$1.00</b></td></tr>
+<tr><td class='l'>7:00 PM</td><td class='l'>NHL: DET at WSH</td><td class='l'>Under 6.5 total goals</td><td>-118</td><td class='l'>DET 4 - 1 WSH</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.85</b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NHL: TOR at NJ</td><td class='l'>NJ to win</td><td>-230</td><td class='l'>TOR 1 - 2 NJ</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.43</b></td></tr>
+<tr><td class='l'>7:30 PM</td><td class='l'>NHL: TOR at NJ</td><td class='l'>Under 6.5 total goals</td><td>-118</td><td class='l'>TOR 1 - 2 NJ</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.85</b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NHL: DAL at EDM</td><td class='l'>EDM to win</td><td>-115</td><td class='l'>DAL 1 - 5 EDM</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.87</b></td></tr>
+<tr><td class='l'>8:00 PM</td><td class='l'>NHL: DAL at EDM</td><td class='l'>Over 5.5 total goals</td><td>-108</td><td class='l'>DAL 1 - 5 EDM</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.93</b></td></tr>
+<tr><td class='l'>8:15 PM</td><td class='l'>NFL: SF at LAC</td><td class='l'>SF to win</td><td>-591</td><td class='l'>SF 31 - 21 LAC</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.17</b></td></tr>
+<tr><td class='l'>8:15 PM</td><td class='l'>NFL: SF at LAC</td><td class='l'>LAC +10.5 points</td><td>-110</td><td class='l'>SF 31 - 21 LAC</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.91</b></td></tr>
+<tr><td class='l'>8:15 PM</td><td class='l'>NFL: SF at LAC</td><td class='l'>Under 50.5 total points</td><td>-110</td><td class='l'>SF 31 - 21 LAC</td><td class='l'><span class='pill loss'>Lost</span></td><td class='neg'><b>-$1.00</b></td></tr>
+<tr><td class='l'>9:00 PM</td><td class='l'>NBA: ATL at DEN</td><td class='l'>DEN to win</td><td>-178</td><td class='l'>ATL 122 - 115 DEN</td><td class='l'><span class='pill loss'>Lost</span></td><td class='neg'><b>-$1.00</b></td></tr>
+<tr><td class='l'>9:00 PM</td><td class='l'>NBA: ATL at DEN</td><td class='l'>ATL +4.5 points</td><td>-112</td><td class='l'>ATL 122 - 115 DEN</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.89</b></td></tr>
+<tr><td class='l'>9:00 PM</td><td class='l'>NBA: ATL at DEN</td><td class='l'>Over 233.5 total points</td><td>-108</td><td class='l'>ATL 122 - 115 DEN</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.93</b></td></tr>
+<tr><td class='l'>9:00 PM</td><td class='l'>NHL: CAR at UTA</td><td class='l'>CAR to win</td><td>-192</td><td class='l'>CAR 0 - 1 UTA</td><td class='l'><span class='pill loss'>Lost</span></td><td class='neg'><b>-$1.00</b></td></tr>
+<tr><td class='l'>9:00 PM</td><td class='l'>NHL: CAR at UTA</td><td class='l'>Under 6.5 total goals</td><td>-108</td><td class='l'>CAR 0 - 1 UTA</td><td class='l'><span class='pill win'>Won</span></td><td class='pos'><b>+$0.93</b></td></tr></table></div></details>
+<h2>Paper betting journal</h2>
+<p class='lead'>The model's picks kept like a trading journal, with $1.00 of paper money on each pick at the odds when it was made. No real money.</p>
+<div class='cards'>
+<div class='card'><div class='label'>Today</div><div class='value '>$0.00</div><div class='explain'>0 won, 0 lost, 60 not finished.</div></div>
+<div class='card'><div class='label'>This week</div><div class='value pos'>+$8.00</div><div class='explain'>Since Monday Dec 14: 93 won, 62 lost.</div></div>
+<div class='card'><div class='label'>This month</div><div class='value neg'>-$22.71</div><div class='explain'>December: 231 won, 198 lost.</div></div>
+<div class='card'><div class='label'>Result at $1.00 a bet</div><div class='value neg'>-$22.71</div><div class='explain'>All time: 231 won, 198 lost, $429.00 bet.</div></div>
+<div class='card'><div class='label'>Win rate</div><div class='value '>54%</div><div class='explain'>Finished picks that won (ties left out). Favourites win often but pay little.</div></div>
+<div class='card'><div class='label'>Profit per $1 bet</div><div class='value neg'>-5.3%</div><div class='explain'>All time. Above zero means making money.</div></div>
+<div class='card'><div class='label'>Green days</div><div class='value '>2 of 8</div><div class='explain'>Days that finished up. Best Dec 14 +$10.20, worst Dec 13 -$12.72.</div></div>
+</div>
+<h3>Running total</h3>
+<div class='curve'><svg viewBox='0 0 760 200' role='img' aria-label='Running paper total, now -$22.71'><line x1='58' x2='746' y1='14.0' y2='14.0' stroke='#e5e7eb' stroke-width='1'/><text x='50' y='178.0' text-anchor='end' font-size='11' fill='#6b7280'>-$30.70</text><text x='50' y='18.0' text-anchor='end' font-size='11' fill='#6b7280'>$0.00</text><text x='58' y='194' font-size='11' fill='#6b7280'>Dec 10</text><text x='746' y='194' text-anchor='end' font-size='11' fill='#6b7280'>Dec 17</text><polyline points='58.0,42.1 156.3,65.5 254.6,107.7 352.9,174.0 451.1,120.9 549.4,148.9 647.7,130.0 746.0,132.3' fill='none' stroke='var(--neg)' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/><circle cx='746.0' cy='132.3' r='4' fill='var(--neg)'/><circle cx='58.0' cy='42.1' r='9' fill='transparent'><title>Dec 10: day -$5.38, total -$5.38</title></circle><circle cx='156.3' cy='65.5' r='9' fill='transparent'><title>Dec 11: day -$4.50, total -$9.88</title></circle><circle cx='254.6' cy='107.7' r='9' fill='transparent'><title>Dec 12: day -$8.10, total -$17.99</title></circle><circle cx='352.9' cy='174.0' r='9' fill='transparent'><title>Dec 13: day -$12.72, total -$30.70</title></circle><circle cx='451.1' cy='120.9' r='9' fill='transparent'><title>Dec 14: day +$10.20, total -$20.51</title></circle><circle cx='549.4' cy='148.9' r='9' fill='transparent'><title>Dec 15: day -$5.39, total -$25.90</title></circle><circle cx='647.7' cy='130.0' r='9' fill='transparent'><title>Dec 16: day +$3.63, total -$22.26</title></circle><circle cx='746.0' cy='132.3' r='9' fill='transparent'><title>Dec 17: day -$0.44, total -$22.71</title></circle></svg></div>
+<h3>December 2026</h3><div class='cal'>
+<div class='dow'>Mon</div>
+<div class='dow'>Tue</div>
+<div class='dow'>Wed</div>
+<div class='dow'>Thu</div>
+<div class='dow'>Fri</div>
+<div class='dow'>Sat</div>
+<div class='dow'>Sun</div>
+<div class='day blank'></div>
+<div class='day'><div class='d'>1</div></div>
+<div class='day'><div class='d'>2</div></div>
+<div class='day'><div class='d'>3</div></div>
+<div class='day'><div class='d'>4</div></div>
+<div class='day'><div class='d'>5</div></div>
+<div class='day'><div class='d'>6</div></div>
+<div class='day'><div class='d'>7</div></div>
+<div class='day'><div class='d'>8</div></div>
+<div class='day'><div class='d'>9</div></div>
+<div class='day neg'><div class='d'>10</div><div class='p'>-$5.38</div><div class='wl'>33-31</div></div>
+<div class='day neg'><div class='d'>11</div><div class='p'>-$4.50</div><div class='wl'>8-11</div></div>
+<div class='day neg'><div class='d'>12</div><div class='p'>-$8.10</div><div class='wl'>47-45</div></div>
+<div class='day neg'><div class='d'>13</div><div class='p'>-$12.72</div><div class='wl'>50-49</div></div>
+<div class='day pos'><div class='d'>14</div><div class='p'>+$10.20</div><div class='wl'>35-17</div></div>
+<div class='day neg'><div class='d'>15</div><div class='p'>-$5.39</div><div class='wl'>13-15</div></div>
+<div class='day pos'><div class='d'>16</div><div class='p'>+$3.63</div><div class='wl'>29-18</div></div>
+<div class='day neg'><div class='d'>17</div><div class='p'>-$0.44</div><div class='wl'>16-12</div></div>
+<div class='day today'><div class='d'>18</div><div class='p'>-</div><div class='wl'>0-0, 60 open</div></div>
+<div class='day'><div class='d'>19</div><div class='p'>-</div><div class='wl'>0-0, 32 open</div></div>
+<div class='day'><div class='d'>20</div></div>
+<div class='day'><div class='d'>21</div></div>
+<div class='day'><div class='d'>22</div></div>
+<div class='day'><div class='d'>23</div></div>
+<div class='day'><div class='d'>24</div></div>
+<div class='day'><div class='d'>25</div></div>
+<div class='day'><div class='d'>26</div></div>
+<div class='day'><div class='d'>27</div></div>
+<div class='day'><div class='d'>28</div></div>
+<div class='day'><div class='d'>29</div></div>
+<div class='day'><div class='d'>30</div></div>
+<div class='day'><div class='d'>31</div></div></div><p class='small'>Each day: paper profit or loss, then won-lost(-tied).</p>
+<h3>Day by day</h3><div class='tablebox'><table><tr><th class='l'>Day</th><th>Picks</th><th>Won</th><th>Lost</th><th>Win rate</th><th>Money bet</th><th>Profit or loss</th><th>Per $1 bet</th></tr>
+<tr><td class='l'>Sat Dec 19</td><td>32</td><td>0</td><td>0</td><td>-</td><td>$0.00</td><td class=''><b>$0.00</b></td><td class=''>-</td></tr>
+<tr><td class='l'>Fri Dec 18</td><td>60</td><td>0</td><td>0</td><td>-</td><td>$0.00</td><td class=''><b>$0.00</b></td><td class=''>-</td></tr>
+<tr><td class='l'>Thu Dec 17</td><td>28</td><td>16</td><td>12</td><td>57%</td><td>$28.00</td><td class='neg'><b>-$0.44</b></td><td class='neg'>-1.6%</td></tr>
+<tr><td class='l'>Wed Dec 16</td><td>47</td><td>29</td><td>18</td><td>62%</td><td>$47.00</td><td class='pos'><b>+$3.63</b></td><td class='pos'>+7.7%</td></tr>
+<tr><td class='l'>Tue Dec 15</td><td>28</td><td>13</td><td>15</td><td>46%</td><td>$28.00</td><td class='neg'><b>-$5.39</b></td><td class='neg'>-19.3%</td></tr>
+<tr><td class='l'>Mon Dec 14</td><td>52</td><td>35</td><td>17</td><td>67%</td><td>$52.00</td><td class='pos'><b>+$10.20</b></td><td class='pos'>+19.6%</td></tr>
+<tr><td class='l'>Sun Dec 13</td><td>99</td><td>50</td><td>49</td><td>51%</td><td>$99.00</td><td class='neg'><b>-$12.72</b></td><td class='neg'>-12.8%</td></tr>
+<tr><td class='l'>Sat Dec 12</td><td>92</td><td>47</td><td>45</td><td>51%</td><td>$92.00</td><td class='neg'><b>-$8.10</b></td><td class='neg'>-8.8%</td></tr>
+<tr><td class='l'>Fri Dec 11</td><td>19</td><td>8</td><td>11</td><td>42%</td><td>$19.00</td><td class='neg'><b>-$4.50</b></td><td class='neg'>-23.7%</td></tr>
+<tr><td class='l'>Thu Dec 10</td><td>64</td><td>33</td><td>31</td><td>52%</td><td>$64.00</td><td class='neg'><b>-$5.38</b></td><td class='neg'>-8.4%</td></tr></table></div>
+<h3>Week by week</h3><div class='tablebox'><table><tr><th class='l'>Week</th><th>Picks</th><th>Won</th><th>Lost</th><th>Win rate</th><th>Money bet</th><th>Profit or loss</th><th>Per $1 bet</th></tr>
+<tr><td class='l'>Week of Dec 14</td><td>247</td><td>93</td><td>62</td><td>60%</td><td>$155.00</td><td class='pos'><b>+$8.00</b></td><td class='pos'>+5.2%</td></tr>
+<tr><td class='l'>Week of Dec 07</td><td>274</td><td>138</td><td>136</td><td>50%</td><td>$274.00</td><td class='neg'><b>-$30.70</b></td><td class='neg'>-11.2%</td></tr></table></div>
+<h3>Month by month</h3><div class='tablebox'><table><tr><th class='l'>Month</th><th>Picks</th><th>Won</th><th>Lost</th><th>Win rate</th><th>Money bet</th><th>Profit or loss</th><th>Per $1 bet</th></tr>
+<tr><td class='l'>December 2026</td><td>521</td><td>231</td><td>198</td><td>54%</td><td>$429.00</td><td class='neg'><b>-$22.71</b></td><td class='neg'>-5.3%</td></tr></table></div>
+<p class='small'>Not a profit claim: a few weeks of picks cannot tell luck from skill.</p>
+<h2>Your real bets</h2><p class='lead'>From your bet journal (money you actually bet), as of this page's last update. The journal itself is always up to date. Separate from the model's paper picks below.</p><div class='panel howto'><p>No bets logged yet.</p><p>To add bets, double-click <b>Bet Journal.command</b> in the sports-bot folder, or run <code>python3 -m sportsbot.journal --open</code>, then go to <a href='http://127.0.0.1:8765'>http://127.0.0.1:8765</a>.</p></div><h2>Money spent</h2><p class='lead'>What you put on bets (the full amount of every bet, win or lose) and what came back. 'Money back' counts your stake plus winnings on finished bets; a lost bet pays back $0.</p><div class='cards'><div class='card'><div class='label'>Spent today</div><div class='value '>$0.00</div><div class='explain'>Total of every bet placed today.</div></div><div class='card'><div class='label'>This week</div><div class='value '>$0.00</div><div class='explain'>Since Monday.</div></div><div class='card'><div class='label'>This month</div><div class='value '>$0.00</div><div class='explain'>Since the 1st of the month.</div></div><div class='card'><div class='label'>All time</div><div class='value '>$0.00</div><div class='explain'>Everything you have ever bet.</div></div></div><p class='lead'>No bets logged yet.</p>
+<div class='panel'><h2>Test progress</h2><p class='small'>Seven paper tests, each with rules locked in before it started. Each needs 250 bets before it gives a verdict. <b>CLV so far</b> = how much better our price was than Pinnacle's final price, on average; above 0 is good, and about &minus;5% is just the bookmaker's cut. Numbers while a test is RUNNING decide nothing.</p><table><thead><tr><th class='l'>Test</th><th>Bets</th><th>Progress</th><th>CLV so far (95% range)</th><th>Expected finish</th><th>Status</th></tr></thead><tbody><tr><td class='l' style='white-space:normal;min-width:200px'><b>shop1</b> at DK<br><span class='small'>Model picks vs Pinnacle close (DK / best Ontario price)</span></td><td>0 / 250</td><td><div style='background:#e5e7eb;border-radius:4px;height:8px;width:120px'><div style='background:#2563eb;border-radius:4px;height:8px;width:0px'></div></div></td><td class=''>–</td><td>–</td><td>RUNNING</td></tr><tr><td class='l' style='white-space:normal;min-width:200px'><b>shop1</b> best price<br><span class='small'>Model picks vs Pinnacle close (DK / best Ontario price)</span></td><td>0 / 250</td><td><div style='background:#e5e7eb;border-radius:4px;height:8px;width:120px'><div style='background:#2563eb;border-radius:4px;height:8px;width:0px'></div></div></td><td class=''>–</td><td>–</td><td>RUNNING</td></tr><tr><td class='l' style='white-space:normal;min-width:200px'><b>hare2</b><br><span class='small'>DK favourite vs Pinnacle close (DK / best Ontario price)</span></td><td colspan='4' class='l small'>starts Dec 19</td><td>waiting</td></tr><tr><td class='l' style='white-space:normal;min-width:200px'><b>pm2</b><br><span class='small'>Kalshi / Polymarket price beats Pinnacle</span></td><td colspan='4' class='l small'>starts Dec 19</td><td>waiting</td></tr><tr><td class='l' style='white-space:normal;min-width:200px'><b>ont3</b><br><span class='small'>Ontario book price beats Pinnacle</span></td><td colspan='4' class='l small'>starts Dec 19</td><td>waiting</td></tr><tr><td class='l' style='white-space:normal;min-width:200px'><b>agree4</b><br><span class='small'>Model and market agree</span></td><td colspan='4' class='l small'>starts Dec 19</td><td>waiting</td></tr><tr><td class='l' style='white-space:normal;min-width:200px'><b>arb5</b><br><span class='small'>Sure-bet counter (descriptive, no target)</span></td><td colspan='4' class='l small'>starts Dec 19</td><td>waiting</td></tr><tr><td class='l' style='white-space:normal;min-width:200px'><b>inj6</b><br><span class='small'>NBA injury report moves</span></td><td colspan='4' class='l small'>starts Dec 19</td><td>waiting</td></tr></tbody></table><p class='small'>Updated 2026-12-18T18:20:02Z. Paper only.</p></div>
+<div class='panel'><h2>How everything compares</h2>
+<p class='small'>Paper only, descriptive, no verdicts. Same period for every row (forward picks since 2026-12-10). Data as of 2026-12-18 18:20 UTC.</p>
+<p>The favourite rows copy the QuantCrawler / Hare's Edge way of presenting picks: back the side the odds favour and grade it Strong to Coinflip. Their high win rate comes from backing favourites. <b>Read 'Beat the odds by' and 'Profit per $1'</b>: a stream only has an edge if it wins more often than the odds already said, and makes money at the price it got.</p>
+<div class='tablebox'><table class='stats'><tr><th>Stream</th><th>Bets graded</th><th>Won</th><th>Expected from odds</th><th>Beat the odds by</th><th>Profit per $1 (ROI)</th><th>ROI 95% range</th><th>Beat closing line (CLV)</th></tr>
+<tr class='roll'><td>Favourite baseline (Hare&#x27;s Edge style): all games</td><td>169</td><td>53.8%</td><td>59.0%</td><td class='neg'>-5.2%</td><td class='neg'>-16.1%</td><td>-28.3% to -3.7%</td><td class='neg'>-5.1% (n 158)</td></tr>
+<tr><td>Favourite baseline: Strong only</td><td>26</td><td>84.6%</td><td>77.4%</td><td class='pos'>+7.2%</td><td class='pos'>+5.2%</td><td>-13.8% to +21.4%</td><td class='neg'>-4.5% (n 24)</td></tr>
+<tr><td>Favourite baseline: Moderate only</td><td>45</td><td>73.3%</td><td>65.2%</td><td class='pos'>+8.1%</td><td class='pos'>+8.2%</td><td>-11.7% to +27.2%</td><td class='neg'>-4.7% (n 44)</td></tr>
+<tr><td>Favourite baseline: Weak only</td><td>32</td><td>40.6%</td><td>57.4%</td><td class='neg'>-16.7%</td><td class='neg'>-33.1%</td><td>-59.6% to -6.8%</td><td class='neg'>-4.8% (n 29)</td></tr>
+<tr><td>Favourite baseline: Coinflip only</td><td>66</td><td>34.8%</td><td>48.4%</td><td class='neg'>-13.5%</td><td class='neg'>-32.7%</td><td>-55.2% to -11.0%</td><td class='neg'>-5.7% (n 61)</td></tr>
+<tr class='roll'><td>Your model: value picks (all markets)</td><td>265</td><td>52.8%</td><td>52.2%</td><td class='pos'>+0.7%</td><td class='neg'>-4.0%</td><td>-15.0% to +7.3%</td><td class='neg'>-5.2% (n 196)</td></tr>
+<tr><td>Your model: value picks (moneyline)</td><td>88</td><td>50.0%</td><td>55.6%</td><td class='neg'>-5.6%</td><td class='neg'>-17.1%</td><td>-35.7% to +1.8%</td><td class='neg'>-5.6% (n 88)</td></tr>
+<tr><td>Your model: every moneyline pick</td><td>178</td><td>53.9%</td><td>58.3%</td><td class='neg'>-4.4%</td><td class='neg'>-13.6%</td><td>-26.4% to -1.3%</td><td class='neg'>-4.9% (n 178)</td></tr>
+<tr class='roll'><td>xv1 cross-venue (H1, Kalshi+Poly)</td><td>45</td><td>60.0%</td><td>58.8%</td><td class='pos'>+1.2%</td><td class='neg'>-0.6%</td><td>-27.4% to +29.0%</td><td class='neg'>-3.1% (n 44)</td></tr>
+<tr><td>xv1 cross-venue (H2, Kalshi only)</td><td>34</td><td>64.7%</td><td>61.5%</td><td class='pos'>+3.2%</td><td class='neg'>-1.1%</td><td>-27.9% to +25.8%</td><td class='neg'>-2.8% (n 33)</td></tr>
+<tr><td>xv1.1 cross-venue (H1, all Poly pages)</td><td>9</td><td>66.7%</td><td>61.4%</td><td class='pos'>+5.3%</td><td class='neg'>-1.4%</td><td>-50.0% to +45.6%</td><td class='neg'>-4.1% (n 9)</td></tr>
+</table></div><p class='small'>Win rates leave out pushes. ROI range is a 95% bootstrap range, clustered by game. Small samples swing a lot by luck.</p></div>
+<details class='more'><summary>Detailed statistics (for checking whether the model has an edge)</summary>
+<p class='small'>Generated 2026-12-18 18:20 UTC. Paper only. Edge badge only when n &ge; 250 AND ROI 95% CI lower &gt; 0 (forward also needs mean-CLV 95% CI lower &gt; 0). Win rates exclude pushes.</p>
+<div class='panel warn'>Hit rate on favourites is not evidence: a -400 favourite needs 80% just to break even. Compare win rate with the no-vig expected rate, and read ROI/CLV.</div>
+<div class='panel'><b>What the columns mean</b><dl class='gloss'><dt>n</dt><dd>How many finished picks are in the row.</dd><dt>W-L-P</dt><dd>Wins, losses and pushes (ties, money back).</dd><dt>Win rate / Wilson 95%</dt><dd>Share of picks that won, and the range it could really be in.</dd><dt>Exp. (no-vig)</dt><dd>The win rate the betting market expected. Beating it is what matters.</dd><dt>Units</dt><dd>Profit counted in bets: +1.00 means up one bet&#x27;s stake.</dd><dt>ROI</dt><dd>Profit per dollar bet. 5% means 5 cents back for every dollar bet.</dd><dt>CLV</dt><dd>Did we get better odds than the final odds just before the game? The best early sign of real skill, long before profit can tell.</dd><dt>Brier / LogLoss</dt><dd>How accurate the model&#x27;s chances were (lower is better), next to the market&#x27;s.</dd><dt>Verdict</dt><dd>EDGE only when there are enough picks and profit and CLV both hold up statistically.</dd></dl></div>
+<h2>Forward test (paper, live picks)</h2>
+<p class='small'>521 picks logged, 429 graded, 92 open.</p>
+<h3>All picks (model's favoured side)</h3>
+<div class='tablebox'><table class='stats'><tr><th>sport</th><th>market</th><th>tier</th><th>n</th><th>W-L-P</th><th>win rate</th><th>Wilson 95%</th><th>exp. (no-vig)</th><th>units</th><th>ROI</th><th>ROI 95% (boot)</th><th>CLV n</th><th>CLV cov</th><th>mean CLV</th><th>CLV 95%</th><th>Brier model/mkt</th><th>LogLoss model/mkt</th><th>verdict</th></tr>
+<tr class='roll'><td>ALL</td><td>ALL</td><td>ALL</td><td>429</td><td>231-198-0</td><td>53.8%</td><td>[49.1%, 58.5%]</td><td>54.0%</td><td>-22.71</td><td>-5.3%</td><td>[-13.2%, 2.8%]</td><td>334</td><td>78%</td><td>-4.85%</td><td>[-5.3%, -4.4%]</td><td>0.246/0.239</td><td>0.684/0.670</td><td><span class='badge none'>descriptive</span></td></tr>
+<tr class='roll'><td>nba</td><td>ALL</td><td>ALL</td><td>171</td><td>98-73-0</td><td>57.3%</td><td>[49.8%, 64.5%]</td><td>53.9%</td><td>+4.43</td><td>2.6%</td><td>[-9.2%, 13.7%]</td><td>100</td><td>58%</td><td>-4.30%</td><td>[-5.3%, -3.3%]</td><td>0.248/0.244</td><td>0.691/0.681</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nba</td><td>moneyline</td><td>ALL</td><td>57</td><td>36-21-0</td><td>63.2%</td><td>[50.2%, 74.5%]</td><td>61.5%</td><td>+0.10</td><td>0.2%</td><td>[-21.0%, 21.9%]</td><td>57</td><td>100%</td><td>-4.24%</td><td>[-5.9%, -2.5%]</td><td>0.241/0.232</td><td>0.681/0.656</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>moneyline</td><td>Strong</td><td>23</td><td>15-8-0</td><td>65.2%</td><td>[44.9%, 81.2%]</td><td>70.5%</td><td>-2.57</td><td>-11.2%</td><td>[-39.3%, 14.7%]</td><td>23</td><td>100%</td><td>-4.15%</td><td>[-6.2%, -2.0%]</td><td>0.245/0.223</td><td>0.697/0.637</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>moneyline</td><td>Moderate</td><td>16</td><td>9-7-0</td><td>56.2%</td><td>[33.2%, 76.9%]</td><td>58.5%</td><td>-1.34</td><td>-8.4%</td><td>[-47.5%, 33.5%]</td><td>16</td><td>100%</td><td>-6.39%</td><td>[-9.6%, -3.2%]</td><td>0.241/0.235</td><td>0.675/0.660</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>moneyline</td><td>Weak</td><td>7</td><td>4-3-0</td><td>57.1%</td><td>[25.0%, 84.2%]</td><td>54.4%</td><td>+0.04</td><td>0.5%</td><td>[-71.8%, 63.4%]</td><td>7</td><td>100%</td><td>-3.15%</td><td>[-5.5%, -0.8%]</td><td>0.236/0.234</td><td>0.664/0.660</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>moneyline</td><td>Coinflip</td><td>11</td><td>8-3-0</td><td>72.7%</td><td>[43.4%, 90.3%]</td><td>51.7%</td><td>+3.96</td><td>36.0%</td><td>[-15.2%, 83.2%]</td><td>11</td><td>100%</td><td>-2.03%</td><td>[-7.9%, 3.8%]</td><td>0.237/0.247</td><td>0.667/0.688</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nba</td><td>spread</td><td>ALL</td><td>57</td><td>30-27-0</td><td>52.6%</td><td>[39.9%, 65.0%]</td><td>50.1%</td><td>+0.21</td><td>0.4%</td><td>[-23.0%, 24.3%]</td><td>29</td><td>51%</td><td>-4.26%</td><td>[-4.9%, -3.6%]</td><td>0.252/0.250</td><td>0.698/0.693</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>spread</td><td>Weak</td><td>18</td><td>10-8-0</td><td>55.6%</td><td>[33.7%, 75.4%]</td><td>50.0%</td><td>+1.11</td><td>6.2%</td><td>[-36.4%, 49.1%]</td><td>9</td><td>50%</td><td>-4.28%</td><td>[-5.7%, -2.9%]</td><td>0.251/0.250</td><td>0.695/0.693</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>spread</td><td>Coinflip</td><td>39</td><td>20-19-0</td><td>51.3%</td><td>[36.2%, 66.1%]</td><td>50.1%</td><td>-0.90</td><td>-2.3%</td><td>[-31.7%, 27.2%]</td><td>20</td><td>51%</td><td>-4.24%</td><td>[-4.9%, -3.6%]</td><td>0.253/0.250</td><td>0.699/0.693</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nba</td><td>total</td><td>ALL</td><td>57</td><td>32-25-0</td><td>56.1%</td><td>[43.3%, 68.2%]</td><td>50.0%</td><td>+4.12</td><td>7.2%</td><td>[-16.4%, 30.8%]</td><td>14</td><td>25%</td><td>-4.60%</td><td>[-5.4%, -3.8%]</td><td>0.251/0.250</td><td>0.696/0.694</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>total</td><td>Moderate</td><td>6</td><td>2-4-0</td><td>33.3%</td><td>[9.7%, 70.0%]</td><td>50.2%</td><td>-2.22</td><td>-37.0%</td><td>[-100.0%, 26.1%]</td><td>1</td><td>17%</td><td>-2.48%</td><td>[-, -]</td><td>0.303/0.249</td><td>0.801/0.690</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>total</td><td>Weak</td><td>18</td><td>11-7-0</td><td>61.1%</td><td>[38.6%, 79.7%]</td><td>50.0%</td><td>+3.05</td><td>16.9%</td><td>[-26.0%, 59.5%]</td><td>5</td><td>28%</td><td>-4.92%</td><td>[-6.5%, -3.4%]</td><td>0.244/0.251</td><td>0.681/0.695</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>total</td><td>Coinflip</td><td>33</td><td>19-14-0</td><td>57.6%</td><td>[40.8%, 72.8%]</td><td>50.0%</td><td>+3.29</td><td>10.0%</td><td>[-24.3%, 39.3%]</td><td>8</td><td>24%</td><td>-4.67%</td><td>[-5.5%, -3.8%]</td><td>0.246/0.250</td><td>0.685/0.694</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nfl</td><td>ALL</td><td>ALL</td><td>48</td><td>24-24-0</td><td>50.0%</td><td>[36.4%, 63.6%]</td><td>54.7%</td><td>-7.27</td><td>-15.1%</td><td>[-41.7%, 10.1%]</td><td>35</td><td>73%</td><td>-3.15%</td><td>[-4.3%, -2.0%]</td><td>0.226/0.222</td><td>0.638/0.630</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nfl</td><td>moneyline</td><td>ALL</td><td>16</td><td>11-5-0</td><td>68.8%</td><td>[44.4%, 85.8%]</td><td>64.3%</td><td>-0.14</td><td>-0.9%</td><td>[-35.2%, 32.7%]</td><td>16</td><td>100%</td><td>-2.78%</td><td>[-4.5%, -1.1%]</td><td>0.169/0.167</td><td>0.509/0.507</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>moneyline</td><td>Strong</td><td>6</td><td>6-0-0</td><td>100.0%</td><td>[61.0%, 100.0%]</td><td>76.8%</td><td>+1.66</td><td>27.6%</td><td>[14.2%, 44.2%]</td><td>6</td><td>100%</td><td>-2.29%</td><td>[-5.4%, 0.8%]</td><td>0.042/0.064</td><td>0.222/0.273</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>moneyline</td><td>Moderate</td><td>6</td><td>4-2-0</td><td>66.7%</td><td>[30.0%, 90.3%]</td><td>63.0%</td><td>-0.02</td><td>-0.3%</td><td>[-54.9%, 52.8%]</td><td>6</td><td>100%</td><td>-4.05%</td><td>[-5.9%, -2.2%]</td><td>0.222/0.202</td><td>0.635/0.592</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>moneyline</td><td>Weak</td><td>1</td><td>0-1-0</td><td>0.0%</td><td>[0.0%, 79.3%]</td><td>55.5%</td><td>-1.00</td><td>-100.0%</td><td>[-100.0%, -100.0%]</td><td>1</td><td>100%</td><td>-5.08%</td><td>[-, -]</td><td>0.305/0.308</td><td>0.804/0.810</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>moneyline</td><td>Coinflip</td><td>3</td><td>1-2-0</td><td>33.3%</td><td>[6.1%, 79.2%]</td><td>44.5%</td><td>-0.78</td><td>-26.0%</td><td>[-100.0%, 122.0%]</td><td>3</td><td>100%</td><td>-0.44%</td><td>[-6.0%, 5.1%]</td><td>0.269/0.256</td><td>0.732/0.702</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nfl</td><td>spread</td><td>ALL</td><td>16</td><td>8-8-0</td><td>50.0%</td><td>[28.0%, 72.0%]</td><td>49.6%</td><td>-0.59</td><td>-3.7%</td><td>[-51.9%, 44.2%]</td><td>10</td><td>62%</td><td>-2.26%</td><td>[-3.6%, -1.0%]</td><td>0.245/0.249</td><td>0.683/0.691</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>spread</td><td>Weak</td><td>3</td><td>2-1-0</td><td>66.7%</td><td>[20.8%, 93.9%]</td><td>49.1%</td><td>+0.92</td><td>30.6%</td><td>[-100.0%, 100.0%]</td><td>1</td><td>33%</td><td>-2.40%</td><td>[-, -]</td><td>0.221/0.256</td><td>0.634/0.705</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>spread</td><td>Coinflip</td><td>13</td><td>6-7-0</td><td>46.2%</td><td>[23.2%, 70.9%]</td><td>49.7%</td><td>-1.51</td><td>-11.6%</td><td>[-56.7%, 35.0%]</td><td>9</td><td>69%</td><td>-2.25%</td><td>[-3.7%, -0.8%]</td><td>0.251/0.247</td><td>0.694/0.688</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nfl</td><td>total</td><td>ALL</td><td>16</td><td>5-11-0</td><td>31.2%</td><td>[14.2%, 55.6%]</td><td>50.2%</td><td>-6.53</td><td>-40.8%</td><td>[-76.6%, 5.9%]</td><td>9</td><td>56%</td><td>-4.78%</td><td>[-6.4%, -3.2%]</td><td>0.264/0.249</td><td>0.722/0.691</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>total</td><td>Weak</td><td>7</td><td>4-3-0</td><td>57.1%</td><td>[25.0%, 84.2%]</td><td>50.1%</td><td>+0.60</td><td>8.5%</td><td>[-72.4%, 63.9%]</td><td>4</td><td>57%</td><td>-3.29%</td><td>[-5.3%, -1.3%]</td><td>0.253/0.247</td><td>0.700/0.687</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>total</td><td>Coinflip</td><td>9</td><td>1-8-0</td><td>11.1%</td><td>[2.0%, 43.5%]</td><td>50.3%</td><td>-7.13</td><td>-79.2%</td><td>[-100.0%, -37.7%]</td><td>5</td><td>56%</td><td>-5.97%</td><td>[-8.0%, -4.0%]</td><td>0.273/0.251</td><td>0.740/0.694</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nhl</td><td>ALL</td><td>ALL</td><td>120</td><td>65-55-0</td><td>54.2%</td><td>[45.3%, 62.8%]</td><td>55.9%</td><td>-8.68</td><td>-7.2%</td><td>[-21.7%, 8.1%]</td><td>112</td><td>93%</td><td>-4.54%</td><td>[-5.1%, -3.9%]</td><td>0.252/0.243</td><td>0.698/0.679</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nhl</td><td>moneyline</td><td>ALL</td><td>60</td><td>30-30-0</td><td>50.0%</td><td>[37.7%, 62.3%]</td><td>59.6%</td><td>-13.34</td><td>-22.2%</td><td>[-42.1%, -2.7%]</td><td>60</td><td>100%</td><td>-4.44%</td><td>[-5.5%, -3.4%]</td><td>0.253/0.237</td><td>0.699/0.665</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>moneyline</td><td>Strong</td><td>4</td><td>3-1-0</td><td>75.0%</td><td>[30.1%, 95.4%]</td><td>69.7%</td><td>+0.15</td><td>3.6%</td><td>[-65.6%, 44.5%]</td><td>4</td><td>100%</td><td>-6.27%</td><td>[-9.4%, -3.1%]</td><td>0.188/0.192</td><td>0.563/0.570</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>moneyline</td><td>Moderate</td><td>22</td><td>12-10-0</td><td>54.5%</td><td>[34.7%, 73.1%]</td><td>64.1%</td><td>-4.39</td><td>-20.0%</td><td>[-51.7%, 10.4%]</td><td>22</td><td>100%</td><td>-3.90%</td><td>[-5.3%, -2.5%]</td><td>0.252/0.242</td><td>0.698/0.674</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>moneyline</td><td>Weak</td><td>16</td><td>7-9-0</td><td>43.8%</td><td>[23.1%, 66.8%]</td><td>57.7%</td><td>-4.71</td><td>-29.4%</td><td>[-67.8%, 12.7%]</td><td>16</td><td>100%</td><td>-5.49%</td><td>[-7.5%, -3.5%]</td><td>0.269/0.248</td><td>0.732/0.689</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>moneyline</td><td>Coinflip</td><td>18</td><td>8-10-0</td><td>44.4%</td><td>[24.6%, 66.3%]</td><td>53.5%</td><td>-4.39</td><td>-24.4%</td><td>[-63.0%, 14.2%]</td><td>18</td><td>100%</td><td>-3.78%</td><td>[-6.0%, -1.6%]</td><td>0.254/0.230</td><td>0.702/0.653</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nhl</td><td>total</td><td>ALL</td><td>60</td><td>35-25-0</td><td>58.3%</td><td>[45.7%, 69.9%]</td><td>52.1%</td><td>+4.66</td><td>7.8%</td><td>[-14.5%, 31.6%]</td><td>52</td><td>87%</td><td>-4.64%</td><td>[-5.6%, -3.7%]</td><td>0.252/0.250</td><td>0.697/0.693</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>total</td><td>Moderate</td><td>16</td><td>9-7-0</td><td>56.2%</td><td>[33.2%, 76.9%]</td><td>53.3%</td><td>+0.27</td><td>1.7%</td><td>[-43.9%, 46.5%]</td><td>15</td><td>94%</td><td>-5.21%</td><td>[-6.6%, -3.9%]</td><td>0.254/0.251</td><td>0.702/0.694</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>total</td><td>Weak</td><td>22</td><td>11-11-0</td><td>50.0%</td><td>[30.7%, 69.3%]</td><td>51.7%</td><td>-1.55</td><td>-7.0%</td><td>[-48.1%, 31.5%]</td><td>18</td><td>82%</td><td>-5.34%</td><td>[-7.3%, -3.4%]</td><td>0.264/0.252</td><td>0.721/0.698</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>total</td><td>Coinflip</td><td>22</td><td>15-7-0</td><td>68.2%</td><td>[47.3%, 83.6%]</td><td>51.7%</td><td>+5.94</td><td>27.0%</td><td>[-13.1%, 60.8%]</td><td>19</td><td>86%</td><td>-3.53%</td><td>[-4.9%, -2.2%]</td><td>0.237/0.247</td><td>0.668/0.686</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>soccer</td><td>ALL</td><td>ALL</td><td>90</td><td>44-46-0</td><td>48.9%</td><td>[38.8%, 59.0%]</td><td>51.6%</td><td>-11.19</td><td>-12.4%</td><td>[-32.2%, 7.4%]</td><td>87</td><td>97%</td><td>-6.59%</td><td>[-7.6%, -5.6%]</td><td>0.243/0.234</td><td>0.678/0.659</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>soccer</td><td>moneyline</td><td>ALL</td><td>45</td><td>19-26-0</td><td>42.2%</td><td>[29.0%, 56.7%]</td><td>50.4%</td><td>-10.88</td><td>-24.2%</td><td>[-51.8%, 3.0%]</td><td>45</td><td>100%</td><td>-7.17%</td><td>[-8.4%, -5.9%]</td><td>0.233/0.224</td><td>0.659/0.637</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>moneyline</td><td>Strong</td><td>4</td><td>3-1-0</td><td>75.0%</td><td>[30.1%, 95.4%]</td><td>78.2%</td><td>-0.33</td><td>-8.2%</td><td>[-71.9%, 35.4%]</td><td>4</td><td>100%</td><td>-9.38%</td><td>[-14.4%, -4.4%]</td><td>0.189/0.179</td><td>0.566/0.526</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>moneyline</td><td>Moderate</td><td>8</td><td>4-4-0</td><td>50.0%</td><td>[21.5%, 78.5%]</td><td>61.9%</td><td>-1.89</td><td>-23.6%</td><td>[-79.2%, 32.3%]</td><td>8</td><td>100%</td><td>-8.52%</td><td>[-11.2%, -5.8%]</td><td>0.273/0.274</td><td>0.742/0.746</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>moneyline</td><td>Weak</td><td>4</td><td>2-2-0</td><td>50.0%</td><td>[15.0%, 85.0%]</td><td>54.0%</td><td>-0.57</td><td>-14.4%</td><td>[-100.0%, 71.2%]</td><td>4</td><td>100%</td><td>-6.67%</td><td>[-10.5%, -2.8%]</td><td>0.253/0.238</td><td>0.699/0.669</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>moneyline</td><td>Coinflip</td><td>29</td><td>10-19-0</td><td>34.5%</td><td>[19.9%, 52.7%]</td><td>42.9%</td><td>-8.09</td><td>-27.9%</td><td>[-64.3%, 9.9%]</td><td>29</td><td>100%</td><td>-6.56%</td><td>[-8.2%, -5.0%]</td><td>0.226/0.214</td><td>0.644/0.618</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>soccer</td><td>total</td><td>ALL</td><td>31</td><td>19-12-0</td><td>61.3%</td><td>[43.8%, 76.3%]</td><td>52.3%</td><td>+3.31</td><td>10.7%</td><td>[-21.6%, 40.9%]</td><td>30</td><td>97%</td><td>-6.10%</td><td>[-8.1%, -4.1%]</td><td>0.244/0.242</td><td>0.681/0.677</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total</td><td>Strong</td><td>1</td><td>1-0-0</td><td>100.0%</td><td>[20.7%, 100.0%]</td><td>58.9%</td><td>+0.61</td><td>60.6%</td><td>[60.6%, 60.6%]</td><td>0</td><td>0%</td><td>-</td><td>[-, -]</td><td>0.089/0.169</td><td>0.355/0.530</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total</td><td>Moderate</td><td>2</td><td>1-1-0</td><td>50.0%</td><td>[9.5%, 90.5%]</td><td>57.4%</td><td>-0.29</td><td>-14.3%</td><td>[-100.0%, 71.4%]</td><td>2</td><td>100%</td><td>-6.61%</td><td>[-9.3%, -3.9%]</td><td>0.291/0.279</td><td>0.781/0.752</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total</td><td>Weak</td><td>14</td><td>8-6-0</td><td>57.1%</td><td>[32.6%, 78.6%]</td><td>53.5%</td><td>+0.06</td><td>0.5%</td><td>[-46.4%, 48.8%]</td><td>14</td><td>100%</td><td>-6.31%</td><td>[-9.5%, -3.1%]</td><td>0.246/0.242</td><td>0.684/0.677</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total</td><td>Coinflip</td><td>14</td><td>9-5-0</td><td>64.3%</td><td>[38.8%, 83.7%]</td><td>49.9%</td><td>+2.93</td><td>20.9%</td><td>[-29.5%, 67.2%]</td><td>14</td><td>100%</td><td>-5.82%</td><td>[-8.8%, -2.8%]</td><td>0.247/0.242</td><td>0.687/0.677</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>soccer</td><td>total (other lines)</td><td>ALL</td><td>14</td><td>6-8-0</td><td>42.9%</td><td>[21.4%, 67.4%]</td><td>53.6%</td><td>-3.62</td><td>-25.8%</td><td>[-65.1%, 21.9%]</td><td>12</td><td>86%</td><td>-5.65%</td><td>[-8.5%, -2.8%]</td><td>0.269/0.247</td><td>0.733/0.688</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total (other lines)</td><td>Moderate</td><td>6</td><td>3-3-0</td><td>50.0%</td><td>[18.8%, 81.2%]</td><td>56.1%</td><td>-0.99</td><td>-16.4%</td><td>[-73.5%, 44.2%]</td><td>4</td><td>67%</td><td>-8.08%</td><td>[-11.7%, -4.4%]</td><td>0.271/0.249</td><td>0.737/0.690</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total (other lines)</td><td>Weak</td><td>6</td><td>3-3-0</td><td>50.0%</td><td>[18.8%, 81.2%]</td><td>51.9%</td><td>-0.63</td><td>-10.5%</td><td>[-72.2%, 54.6%]</td><td>6</td><td>100%</td><td>-4.46%</td><td>[-8.1%, -0.8%]</td><td>0.265/0.240</td><td>0.723/0.673</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total (other lines)</td><td>Coinflip</td><td>2</td><td>0-2-0</td><td>0.0%</td><td>[0.0%, 65.8%]</td><td>51.5%</td><td>-2.00</td><td>-100.0%</td><td>[-100.0%, -100.0%]</td><td>2</td><td>100%</td><td>-4.40%</td><td>[-17.8%, 9.0%]</td><td>0.279/0.265</td><td>0.751/0.724</td><td><span class='badge none'>n&lt;250</span></td></tr>
+</table></div>
+<h3>Value picks only (edge >= value threshold)</h3>
+<div class='tablebox'><table class='stats'><tr><th>sport</th><th>market</th><th>tier</th><th>n</th><th>W-L-P</th><th>win rate</th><th>Wilson 95%</th><th>exp. (no-vig)</th><th>units</th><th>ROI</th><th>ROI 95% (boot)</th><th>CLV n</th><th>CLV cov</th><th>mean CLV</th><th>CLV 95%</th><th>Brier model/mkt</th><th>LogLoss model/mkt</th><th>verdict</th></tr>
+<tr class='roll'><td>ALL</td><td>ALL</td><td>ALL</td><td>265</td><td>140-125-0</td><td>52.8%</td><td>[46.8%, 58.8%]</td><td>52.2%</td><td>-10.48</td><td>-4.0%</td><td>[-14.4%, 7.4%]</td><td>196</td><td>74%</td><td>-5.21%</td><td>[-5.9%, -4.5%]</td><td>0.249/0.241</td><td>0.692/0.674</td><td><span class='badge none'>descriptive</span></td></tr>
+<tr class='roll'><td>nba</td><td>ALL</td><td>ALL</td><td>121</td><td>70-51-0</td><td>57.9%</td><td>[48.9%, 66.3%]</td><td>53.5%</td><td>+5.38</td><td>4.4%</td><td>[-9.8%, 19.0%]</td><td>70</td><td>58%</td><td>-4.76%</td><td>[-5.9%, -3.6%]</td><td>0.250/0.245</td><td>0.696/0.682</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nba</td><td>moneyline</td><td>ALL</td><td>41</td><td>25-16-0</td><td>61.0%</td><td>[45.7%, 74.3%]</td><td>60.7%</td><td>-0.77</td><td>-1.9%</td><td>[-26.6%, 24.2%]</td><td>41</td><td>100%</td><td>-5.14%</td><td>[-6.9%, -3.3%]</td><td>0.247/0.235</td><td>0.694/0.661</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>moneyline</td><td>Strong</td><td>21</td><td>14-7-0</td><td>66.7%</td><td>[45.4%, 82.8%]</td><td>69.8%</td><td>-1.81</td><td>-8.6%</td><td>[-37.4%, 19.6%]</td><td>21</td><td>100%</td><td>-4.13%</td><td>[-6.4%, -1.8%]</td><td>0.238/0.212</td><td>0.683/0.612</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>moneyline</td><td>Moderate</td><td>11</td><td>5-6-0</td><td>45.5%</td><td>[21.3%, 72.0%]</td><td>54.9%</td><td>-2.03</td><td>-18.5%</td><td>[-69.4%, 32.9%]</td><td>11</td><td>100%</td><td>-7.83%</td><td>[-12.2%, -3.5%]</td><td>0.270/0.269</td><td>0.734/0.731</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>moneyline</td><td>Weak</td><td>4</td><td>2-2-0</td><td>50.0%</td><td>[15.0%, 85.0%]</td><td>47.1%</td><td>+0.05</td><td>1.3%</td><td>[-100.0%, 102.5%]</td><td>4</td><td>100%</td><td>-3.60%</td><td>[-6.3%, -0.9%]</td><td>0.242/0.248</td><td>0.677/0.688</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>moneyline</td><td>Coinflip</td><td>5</td><td>4-1-0</td><td>80.0%</td><td>[37.6%, 96.4%]</td><td>46.0%</td><td>+3.02</td><td>60.4%</td><td>[-20.0%, 105.0%]</td><td>5</td><td>100%</td><td>-4.73%</td><td>[-9.7%, 0.3%]</td><td>0.235/0.247</td><td>0.662/0.686</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nba</td><td>spread</td><td>ALL</td><td>35</td><td>18-17-0</td><td>51.4%</td><td>[35.6%, 67.0%]</td><td>49.7%</td><td>-0.48</td><td>-1.4%</td><td>[-34.2%, 31.7%]</td><td>18</td><td>51%</td><td>-4.02%</td><td>[-4.8%, -3.2%]</td><td>0.253/0.249</td><td>0.699/0.692</td><td><span class='badge none'>control (PREREG v1.3)</span></td></tr>
+<tr><td>nba</td><td>spread</td><td>Weak</td><td>18</td><td>10-8-0</td><td>55.6%</td><td>[33.7%, 75.4%]</td><td>50.0%</td><td>+1.11</td><td>6.2%</td><td>[-36.4%, 49.1%]</td><td>9</td><td>50%</td><td>-4.28%</td><td>[-5.7%, -2.9%]</td><td>0.251/0.250</td><td>0.695/0.693</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>spread</td><td>Coinflip</td><td>17</td><td>8-9-0</td><td>47.1%</td><td>[26.2%, 69.0%]</td><td>49.5%</td><td>-1.58</td><td>-9.3%</td><td>[-54.7%, 36.3%]</td><td>9</td><td>53%</td><td>-3.75%</td><td>[-4.5%, -3.0%]</td><td>0.255/0.249</td><td>0.703/0.691</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nba</td><td>total</td><td>ALL</td><td>45</td><td>27-18-0</td><td>60.0%</td><td>[45.5%, 73.0%]</td><td>50.0%</td><td>+6.63</td><td>14.7%</td><td>[-11.1%, 40.4%]</td><td>11</td><td>24%</td><td>-4.52%</td><td>[-5.3%, -3.7%]</td><td>0.251/0.251</td><td>0.696/0.695</td><td><span class='badge none'>control (PREREG v1.3)</span></td></tr>
+<tr><td>nba</td><td>total</td><td>Moderate</td><td>6</td><td>2-4-0</td><td>33.3%</td><td>[9.7%, 70.0%]</td><td>50.2%</td><td>-2.22</td><td>-37.0%</td><td>[-100.0%, 26.1%]</td><td>1</td><td>17%</td><td>-2.48%</td><td>[-, -]</td><td>0.303/0.249</td><td>0.801/0.690</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>total</td><td>Weak</td><td>18</td><td>11-7-0</td><td>61.1%</td><td>[38.6%, 79.7%]</td><td>50.0%</td><td>+3.05</td><td>16.9%</td><td>[-26.0%, 59.5%]</td><td>5</td><td>28%</td><td>-4.92%</td><td>[-6.5%, -3.4%]</td><td>0.244/0.251</td><td>0.681/0.695</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nba</td><td>total</td><td>Coinflip</td><td>21</td><td>14-7-0</td><td>66.7%</td><td>[45.4%, 82.8%]</td><td>49.9%</td><td>+5.80</td><td>27.6%</td><td>[-9.5%, 64.4%]</td><td>5</td><td>24%</td><td>-4.52%</td><td>[-5.0%, -4.0%]</td><td>0.242/0.251</td><td>0.678/0.695</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nfl</td><td>ALL</td><td>ALL</td><td>31</td><td>15-16-0</td><td>48.4%</td><td>[32.0%, 65.2%]</td><td>52.0%</td><td>-3.92</td><td>-12.7%</td><td>[-46.7%, 19.5%]</td><td>21</td><td>68%</td><td>-1.89%</td><td>[-3.4%, -0.4%]</td><td>0.239/0.234</td><td>0.666/0.658</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nfl</td><td>moneyline</td><td>ALL</td><td>9</td><td>6-3-0</td><td>66.7%</td><td>[35.4%, 87.9%]</td><td>57.8%</td><td>+0.70</td><td>7.8%</td><td>[-47.4%, 58.3%]</td><td>9</td><td>100%</td><td>-0.90%</td><td>[-3.2%, 1.4%]</td><td>0.195/0.196</td><td>0.568/0.576</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>moneyline</td><td>Strong</td><td>3</td><td>3-0-0</td><td>100.0%</td><td>[43.9%, 100.0%]</td><td>69.8%</td><td>+1.21</td><td>40.2%</td><td>[16.7%, 63.3%]</td><td>3</td><td>100%</td><td>-0.50%</td><td>[-6.4%, 5.4%]</td><td>0.051/0.100</td><td>0.243/0.368</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>moneyline</td><td>Moderate</td><td>4</td><td>2-2-0</td><td>50.0%</td><td>[15.0%, 85.0%]</td><td>59.1%</td><td>-0.73</td><td>-18.2%</td><td>[-100.0%, 63.6%]</td><td>4</td><td>100%</td><td>-2.79%</td><td>[-4.2%, -1.3%]</td><td>0.274/0.261</td><td>0.743/0.716</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>moneyline</td><td>Coinflip</td><td>2</td><td>1-1-0</td><td>50.0%</td><td>[9.5%, 90.5%]</td><td>37.2%</td><td>+0.22</td><td>11.0%</td><td>[-100.0%, 122.0%]</td><td>2</td><td>100%</td><td>2.30%</td><td>[-0.1%, 4.7%]</td><td>0.256/0.210</td><td>0.704/0.606</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nfl</td><td>spread</td><td>ALL</td><td>10</td><td>5-5-0</td><td>50.0%</td><td>[23.7%, 76.3%]</td><td>49.2%</td><td>-0.22</td><td>-2.2%</td><td>[-61.5%, 57.1%]</td><td>6</td><td>60%</td><td>-1.32%</td><td>[-3.0%, 0.3%]</td><td>0.246/0.253</td><td>0.685/0.698</td><td><span class='badge none'>control (PREREG v1.3)</span></td></tr>
+<tr><td>nfl</td><td>spread</td><td>Weak</td><td>3</td><td>2-1-0</td><td>66.7%</td><td>[20.8%, 93.9%]</td><td>49.1%</td><td>+0.92</td><td>30.6%</td><td>[-100.0%, 100.0%]</td><td>1</td><td>33%</td><td>-2.40%</td><td>[-, -]</td><td>0.221/0.256</td><td>0.634/0.705</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>spread</td><td>Coinflip</td><td>7</td><td>3-4-0</td><td>42.9%</td><td>[15.8%, 75.0%]</td><td>49.2%</td><td>-1.14</td><td>-16.3%</td><td>[-100.0%, 66.2%]</td><td>5</td><td>71%</td><td>-1.11%</td><td>[-3.0%, 0.8%]</td><td>0.257/0.251</td><td>0.707/0.696</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nfl</td><td>total</td><td>ALL</td><td>12</td><td>4-8-0</td><td>33.3%</td><td>[13.8%, 60.9%]</td><td>49.9%</td><td>-4.40</td><td>-36.7%</td><td>[-84.3%, 11.3%]</td><td>6</td><td>50%</td><td>-3.95%</td><td>[-5.4%, -2.5%]</td><td>0.265/0.247</td><td>0.724/0.687</td><td><span class='badge none'>control (PREREG v1.3)</span></td></tr>
+<tr><td>nfl</td><td>total</td><td>Weak</td><td>7</td><td>4-3-0</td><td>57.1%</td><td>[25.0%, 84.2%]</td><td>50.1%</td><td>+0.60</td><td>8.5%</td><td>[-72.4%, 63.9%]</td><td>4</td><td>57%</td><td>-3.29%</td><td>[-5.3%, -1.3%]</td><td>0.253/0.247</td><td>0.700/0.687</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nfl</td><td>total</td><td>Coinflip</td><td>5</td><td>0-5-0</td><td>0.0%</td><td>[0.0%, 43.4%]</td><td>49.6%</td><td>-5.00</td><td>-100.0%</td><td>[-100.0%, -100.0%]</td><td>2</td><td>40%</td><td>-5.26%</td><td>[-5.4%, -5.1%]</td><td>0.283/0.246</td><td>0.759/0.686</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nhl</td><td>ALL</td><td>ALL</td><td>64</td><td>32-32-0</td><td>50.0%</td><td>[38.1%, 61.9%]</td><td>52.5%</td><td>-5.40</td><td>-8.4%</td><td>[-30.0%, 13.0%]</td><td>59</td><td>92%</td><td>-5.72%</td><td>[-6.5%, -4.9%]</td><td>0.260/0.252</td><td>0.715/0.696</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nhl</td><td>moneyline</td><td>ALL</td><td>19</td><td>6-13-0</td><td>31.6%</td><td>[15.4%, 54.0%]</td><td>54.7%</td><td>-8.88</td><td>-46.7%</td><td>[-82.2%, -9.1%]</td><td>19</td><td>100%</td><td>-6.78%</td><td>[-8.2%, -5.4%]</td><td>0.279/0.256</td><td>0.751/0.704</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>moneyline</td><td>Strong</td><td>1</td><td>1-0-0</td><td>100.0%</td><td>[20.7%, 100.0%]</td><td>63.7%</td><td>+0.51</td><td>50.5%</td><td>[50.5%, 50.5%]</td><td>1</td><td>100%</td><td>-10.69%</td><td>[-, -]</td><td>0.088/0.132</td><td>0.353/0.451</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>moneyline</td><td>Moderate</td><td>7</td><td>3-4-0</td><td>42.9%</td><td>[15.8%, 75.0%]</td><td>60.0%</td><td>-2.18</td><td>-31.1%</td><td>[-80.0%, 32.0%]</td><td>7</td><td>100%</td><td>-7.22%</td><td>[-8.9%, -5.5%]</td><td>0.293/0.275</td><td>0.781/0.743</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>moneyline</td><td>Weak</td><td>6</td><td>1-5-0</td><td>16.7%</td><td>[3.0%, 56.4%]</td><td>53.4%</td><td>-4.13</td><td>-68.8%</td><td>[-100.0%, -6.5%]</td><td>6</td><td>100%</td><td>-7.24%</td><td>[-10.7%, -3.8%]</td><td>0.310/0.282</td><td>0.814/0.758</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>moneyline</td><td>Coinflip</td><td>5</td><td>1-4-0</td><td>20.0%</td><td>[3.6%, 62.4%]</td><td>46.9%</td><td>-3.07</td><td>-61.5%</td><td>[-100.0%, 15.6%]</td><td>5</td><td>100%</td><td>-4.82%</td><td>[-6.7%, -3.0%]</td><td>0.259/0.222</td><td>0.712/0.636</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>nhl</td><td>total</td><td>ALL</td><td>45</td><td>26-19-0</td><td>57.8%</td><td>[43.3%, 71.0%]</td><td>51.6%</td><td>+3.48</td><td>7.7%</td><td>[-19.7%, 34.2%]</td><td>40</td><td>89%</td><td>-5.22%</td><td>[-6.3%, -4.2%]</td><td>0.253/0.250</td><td>0.699/0.693</td><td><span class='badge none'>control (PREREG v1.3)</span></td></tr>
+<tr><td>nhl</td><td>total</td><td>Moderate</td><td>16</td><td>9-7-0</td><td>56.2%</td><td>[33.2%, 76.9%]</td><td>53.3%</td><td>+0.27</td><td>1.7%</td><td>[-43.9%, 46.5%]</td><td>15</td><td>94%</td><td>-5.21%</td><td>[-6.6%, -3.9%]</td><td>0.254/0.251</td><td>0.702/0.694</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>total</td><td>Weak</td><td>21</td><td>11-10-0</td><td>52.4%</td><td>[32.4%, 71.7%]</td><td>51.6%</td><td>-0.55</td><td>-2.6%</td><td>[-44.4%, 35.2%]</td><td>17</td><td>81%</td><td>-5.33%</td><td>[-7.4%, -3.2%]</td><td>0.262/0.250</td><td>0.717/0.693</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>nhl</td><td>total</td><td>Coinflip</td><td>8</td><td>6-2-0</td><td>75.0%</td><td>[40.9%, 92.9%]</td><td>48.2%</td><td>+3.76</td><td>47.0%</td><td>[-23.7%, 98.7%]</td><td>8</td><td>100%</td><td>-5.00%</td><td>[-6.9%, -3.1%]</td><td>0.228/0.249</td><td>0.648/0.690</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>soccer</td><td>ALL</td><td>ALL</td><td>49</td><td>23-26-0</td><td>46.9%</td><td>[33.7%, 60.6%]</td><td>48.5%</td><td>-6.54</td><td>-13.4%</td><td>[-39.3%, 13.1%]</td><td>46</td><td>94%</td><td>-6.76%</td><td>[-8.5%, -5.1%]</td><td>0.238/0.223</td><td>0.669/0.636</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>soccer</td><td>moneyline</td><td>ALL</td><td>19</td><td>7-12-0</td><td>36.8%</td><td>[19.1%, 59.0%]</td><td>44.4%</td><td>-6.10</td><td>-32.1%</td><td>[-72.9%, 10.6%]</td><td>19</td><td>100%</td><td>-7.49%</td><td>[-10.0%, -4.9%]</td><td>0.209/0.183</td><td>0.609/0.554</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>moneyline</td><td>Strong</td><td>1</td><td>1-0-0</td><td>100.0%</td><td>[20.7%, 100.0%]</td><td>66.9%</td><td>+0.43</td><td>43.5%</td><td>[43.5%, 43.5%]</td><td>1</td><td>100%</td><td>-16.62%</td><td>[-, -]</td><td>0.073/0.109</td><td>0.315/0.401</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>moneyline</td><td>Moderate</td><td>4</td><td>3-1-0</td><td>75.0%</td><td>[30.1%, 95.4%]</td><td>57.7%</td><td>+0.72</td><td>18.0%</td><td>[-61.5%, 62.8%]</td><td>4</td><td>100%</td><td>-8.22%</td><td>[-13.7%, -2.7%]</td><td>0.211/0.191</td><td>0.615/0.574</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>moneyline</td><td>Weak</td><td>3</td><td>1-2-0</td><td>33.3%</td><td>[6.1%, 79.2%]</td><td>52.2%</td><td>-1.20</td><td>-40.0%</td><td>[-100.0%, 80.0%]</td><td>3</td><td>100%</td><td>-8.05%</td><td>[-11.9%, -4.2%]</td><td>0.278/0.262</td><td>0.750/0.717</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>moneyline</td><td>Coinflip</td><td>11</td><td>2-9-0</td><td>18.2%</td><td>[5.1%, 47.7%]</td><td>35.3%</td><td>-6.05</td><td>-55.0%</td><td>[-100.0%, 8.6%]</td><td>11</td><td>100%</td><td>-6.24%</td><td>[-9.8%, -2.7%]</td><td>0.201/0.166</td><td>0.594/0.517</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>soccer</td><td>total</td><td>ALL</td><td>18</td><td>11-7-0</td><td>61.1%</td><td>[38.6%, 79.7%]</td><td>49.6%</td><td>+2.84</td><td>15.8%</td><td>[-26.3%, 59.2%]</td><td>17</td><td>94%</td><td>-5.73%</td><td>[-8.6%, -2.9%]</td><td>0.243/0.246</td><td>0.680/0.684</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total</td><td>Strong</td><td>1</td><td>1-0-0</td><td>100.0%</td><td>[20.7%, 100.0%]</td><td>58.9%</td><td>+0.61</td><td>60.6%</td><td>[60.6%, 60.6%]</td><td>0</td><td>0%</td><td>-</td><td>[-, -]</td><td>0.089/0.169</td><td>0.355/0.530</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total</td><td>Moderate</td><td>2</td><td>1-1-0</td><td>50.0%</td><td>[9.5%, 90.5%]</td><td>57.4%</td><td>-0.29</td><td>-14.3%</td><td>[-100.0%, 71.4%]</td><td>2</td><td>100%</td><td>-6.61%</td><td>[-9.3%, -3.9%]</td><td>0.291/0.279</td><td>0.781/0.752</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total</td><td>Weak</td><td>7</td><td>4-3-0</td><td>57.1%</td><td>[25.0%, 84.2%]</td><td>50.4%</td><td>+0.36</td><td>5.2%</td><td>[-71.4%, 64.0%]</td><td>7</td><td>100%</td><td>-7.55%</td><td>[-13.1%, -2.0%]</td><td>0.244/0.238</td><td>0.681/0.668</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total</td><td>Coinflip</td><td>8</td><td>5-3-0</td><td>62.5%</td><td>[30.6%, 86.3%]</td><td>45.8%</td><td>+2.15</td><td>26.9%</td><td>[-49.3%, 81.2%]</td><td>8</td><td>100%</td><td>-3.92%</td><td>[-7.5%, -0.3%]</td><td>0.250/0.254</td><td>0.693/0.700</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr class='roll'><td>soccer</td><td>total (other lines)</td><td>ALL</td><td>12</td><td>5-7-0</td><td>41.7%</td><td>[19.3%, 68.0%]</td><td>53.5%</td><td>-3.28</td><td>-27.4%</td><td>[-71.5%, 19.4%]</td><td>10</td><td>83%</td><td>-7.14%</td><td>[-9.6%, -4.7%]</td><td>0.278/0.251</td><td>0.750/0.694</td><td><span class='badge none'>control (PREREG v1.3)</span></td></tr>
+<tr><td>soccer</td><td>total (other lines)</td><td>Moderate</td><td>6</td><td>3-3-0</td><td>50.0%</td><td>[18.8%, 81.2%]</td><td>56.1%</td><td>-0.99</td><td>-16.4%</td><td>[-73.5%, 44.2%]</td><td>4</td><td>67%</td><td>-8.08%</td><td>[-11.7%, -4.4%]</td><td>0.271/0.249</td><td>0.737/0.690</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total (other lines)</td><td>Weak</td><td>5</td><td>2-3-0</td><td>40.0%</td><td>[11.8%, 76.9%]</td><td>50.9%</td><td>-1.30</td><td>-25.9%</td><td>[-100.0%, 48.8%]</td><td>5</td><td>100%</td><td>-5.57%</td><td>[-9.2%, -2.0%]</td><td>0.282/0.251</td><td>0.757/0.695</td><td><span class='badge none'>n&lt;250</span></td></tr>
+<tr><td>soccer</td><td>total (other lines)</td><td>Coinflip</td><td>1</td><td>0-1-0</td><td>0.0%</td><td>[0.0%, 79.3%]</td><td>51.0%</td><td>-1.00</td><td>-100.0%</td><td>[-100.0%, -100.0%]</td><td>1</td><td>100%</td><td>-11.22%</td><td>[-, -]</td><td>0.297/0.260</td><td>0.788/0.714</td><td><span class='badge none'>n&lt;250</span></td></tr>
+</table></div>
+<h2>Backtest (historical, separate - never pooled with forward)</h2>
+<p class='small'>0 picks logged, 0 graded, 0 open.</p>
+<p>No graded picks yet.</p>
+</details><details class='more'><summary>Latest changes and notes</summary><div class='panel'>
+
+<p class="lede">The bet journal and the restyled dashboard are finished and committed locally. Nothing was pushed.</p>
+
+<section><h2>To open your bet journal</h2>
+<p>Double-click <b>Bet Journal.command</b> in <code>~/Trading/sports-bot</code>. It opens in your browser at http://127.0.0.1:8765. Or run:</p>
+<pre><code>cd ~/Trading/sports-bot &amp;&amp; python3 -m sportsbot.journal --open</code></pre></section>
+
+<section><h2>What's on the journal page</h2><ul>
+<li><b>Add a bet:</b> day, sport, game, what you bet on, the app (DraftKings, Bet365, BetMGM, or Other where you type the name), amount, odds and result. You can copy the odds straight off your bet slip, like -110, +150 or 1.91.</li>
+<li><b>$1 minimum</b> (lowered from $10 on Dec 11): a smaller bet is refused with "The smallest bet you can log is $1.00 … You entered $0.50." You can change the minimum in <code>config.toml</code>.</li>
+<li><b>How am I doing?</b> Five boxes, each with a one-line explanation: Today, Average day, Win rate, Total so far, and Bets needed per day.<ul>
+<li><b>Win rate</b> also shows the win rate you'd need just to break even at your usual odds.</li>
+<li><b>Bets needed per day</b> uses a daily goal you set. If your bets are losing on average, it says plainly that betting more means losing more, not reaching the goal.</li></ul></li>
+<li><b>Day by day:</b> one line per day, like a trading journal: bets, won, lost, money bet, profit or loss, and a running total.</li>
+<li><b>Every bet:</b> your full list. Once a game ends, click Won, Lost or Tie, and you can undo a result or delete a bet.</li>
+<li><b>By app:</b> wins, losses and net profit for each app. On your question about apps: you're right that it barely matters. The same bet at the same odds wins or loses the same everywhere. What does differ between apps is the odds they offer, so the page says that.</li>
+<li>Your bets are saved in <code>data/my_bets.csv</code> on your Mac. That file is never committed to git and never touches the model's own data. The page only keeps records and never places a bet.</li>
+</ul></section>
+
+<section><h2>The dashboard</h2>
+<p>It now has a short "how to read this" box, big green and red numbers, a "Your real bets" summary, and the model's picks shown in dollars. Since Dec 11 each pick is shown as a $1 bet (it was $10 for a few hours). The detailed statistics are folded away under a heading, with a glossary of what each column means.</p></section>
+
+<section><h2>Checks</h2><ul>
+<li>The dollars per pick ($1 now, set in <code>config.toml</code>) only changes how the model's numbers are shown. The statistics themselves do not change.</li>
+<li>503 tests pass, including 10 new ones for the journal.</li>
+<li>I entered a test bet in the browser on a scratch copy: $20 at +150, won. It showed +$30 in every section.</li>
+<li>One test, <code>test_registry_discover_and_get</code>, also fails on the version from before my changes, so I left it out of the run.</li>
+</ul></section>
+
+<section><h2>Other notes</h2><ul>
+<li>The "Your real bets" box on the dashboard only updates when the dashboard is regenerated. The journal page itself is always current.</li>
+<li>I couldn't save this decision to your Melxis memory because your account is at its 500-memory limit.</li>
+<li>Overnight runs: AutoRank's writing score went from 7 to 8, YouTube stayed at 7, and all 6 free-model coding tasks were discarded (no merges).</li>
+<li>You have 5 open reminders in <code>~/second-brain/reminders.md</code>, including the Meta token renewal due by 2027-02-01.</li>
+<li>This chat ran on Opus 5.5, not Fable.</li>
+</ul></section>
+</div></details></div><script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script><script type="module">{
+const FID = "154j4mWEUMGGdAK_p4A9r6Wd9XVSGr4Co", SNAP = Date.parse("2026-12-18T18:20:02Z"), DRIVE = "Google Drive";
+const line = document.getElementById("live");
+const CLS = {ok: "panel health ok", warn: "panel warn", small: "panel small"};
+const say = (cls, text) => { line.className = CLS[cls] || "panel"; line.textContent = text; line.hidden = false; };
+const ago = ms => { const m = Math.max(0, Math.round(ms / 6e4)); return m < 90 ? m + " min ago" : Math.round(m / 60) + " h ago"; };
+const when = t => new Date(t).toLocaleString("en-CA", {timeZone: "America/Toronto", hour: "numeric", minute: "2-digit", month: "short", day: "numeric"});
+function texts(res) {
+  const out = [];
+  if (res && res.payload !== undefined) out.push(res.payload);
+  for (const c of (res && res.content) || []) if (c.type === "text") { try { out.push(JSON.parse(c.text)); } catch { out.push(c.text); } }
+  return out;
+}
+function strings(v, acc = []) {
+  if (typeof v === "string") acc.push(v);
+  else if (v && typeof v === "object") for (const k in v) strings(v[k], acc);
+  return acc;
+}
+function findHtml(res) {
+  for (const s of strings(texts(res))) {
+    const t = s.trimStart();
+    if (/^<(!doctype|html)/i.test(t)) return t;
+    if (s.length > 200 && /^[A-Za-z0-9+/=\s_-]+$/.test(s)) {
+      try {
+        const b = atob(s.replace(/\s/g, "").replace(/-/g, "+").replace(/_/g, "/"));
+        const html = new TextDecoder().decode(Uint8Array.from(b, ch => ch.charCodeAt(0)));
+        if (/^\s*<(!doctype|html)/i.test(html)) return html;
+      } catch {}
+    }
+  }
+  return null;
+}
+function modified(res) {
+  for (const v of texts(res)) if (v && typeof v === "object" && v.modifiedTime) return Date.parse(v.modifiedTime);
+  return NaN;
+}
+function show(html) {
+  const doc = DOMPurify.sanitize(html, {WHOLE_DOCUMENT: true, RETURN_DOM: true,
+    FORBID_TAGS: ["form", "input", "button", "select", "textarea", "script"], FORBID_ATTR: ["onerror", "onload"]});
+  const host = document.createElement("div");
+  host.style.cssText = "contain:paint;overflow:auto";
+  const root = host.attachShadow({mode: "open"});
+  for (const st of doc.querySelectorAll("style")) {
+    const s = document.createElement("style");
+    s.textContent = st.textContent.replace(/(^|[},\s])body(?=[\s{,.:])/g, "$1:host");
+    root.appendChild(s);
+  }
+  const body = doc.querySelector("body");
+  for (const n of [...(body ? body.childNodes : [])]) root.appendChild(n);
+  const old = document.querySelector("div.wrap");
+  old.hidden = true;
+  old.after(host);
+  return host;
+}
+(async () => {
+  const mcp = window.claude && window.claude.use ? await window.claude.use("mcp") : null;
+  if (!mcp) return;   // no connector access here: the snapshot below is what there is
+  if (!FID) return say("warn", "No Google Drive copy is set up yet, so this shows the snapshot.");
+  say("small", "Checking Google Drive for a newer copy...");
+  try {
+    const meta = await mcp.callTool(DRIVE, "get_file_metadata", {fileId: FID, excludeContentSnippets: true});
+    const mt = modified(meta);
+    if (!(mt > SNAP + 60e3)) return say("ok", "This is the newest copy (Google Drive has nothing newer).");
+    if (typeof DOMPurify === "undefined") return say("warn", "Could not load the safe viewer, so this shows the snapshot from " + when(SNAP) + ".");
+    const html = findHtml(await mcp.callTool(DRIVE, "download_file_content", {fileId: FID}));
+    if (!html) return say("warn", "Google Drive answered but the file could not be read, so this shows the snapshot from " + when(SNAP) + ".");
+    show(html);
+    const age = Date.now() - mt;
+    say(age > 3 * 36e5 ? "warn" : "ok", "Live copy from Google Drive, updated " + when(mt) + " (" + ago(age) + ")." +
+        (age > 3 * 36e5 ? " That is older than expected: the Mac may be asleep or offline." : ""));
+  } catch (e) {
+    const code = e && e.code ? e.code : "error";
+    const why = /auth|consent|denied|forbidden/i.test(code) ? "Google Drive access was not allowed"
+              : /not_connected/.test(code) ? "Google Drive is not connected in your Claude settings"
+              : "Google Drive could not be reached (" + code + ")";
+    say("warn", why + ", so this shows the snapshot from " + when(SNAP) + ".");
+  }
+})();
+}</script></body></html>
