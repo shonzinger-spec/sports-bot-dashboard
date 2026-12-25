@@ -85,7 +85,7 @@ min-height:64px;font-variant-numeric:tabular-nums}
 .health.ok{background:var(--posbg);border-color:#bbf7d0}
 .health.fail{background:var(--negbg);border-color:#fecaca}
 .health ul{flex-basis:100%;margin:4px 0 0}
-</style></head><body><div id='live' class='panel' hidden></div><div class='wrap'><div class='panel warn'><b>Snapshot made Fri Dec 25, 2026 04:40 PM Toronto time.</b> This page updates itself within a few minutes of each game finishing, and at least once an hour. Your bet journal on your Mac (Bet Journal.command) is always current, and its 'My bets' link only works on your Mac.</div>
+</style></head><body><div id='live' class='panel' hidden></div><div class='wrap'><div class='panel warn'><b>Snapshot made Fri Dec 25, 2026 04:59 PM Toronto time.</b> This page updates itself within a few minutes of each game finishing, and at least once an hour. Your bet journal on your Mac (Bet Journal.command) is always current, and its 'My bets' link only works on your Mac.</div>
 <header class='top'><div><h1>Sports betting dashboard</h1><p class='sub'>Updated Fri Dec 25, 2026 04:39 PM Toronto time.</p></div><nav><a href='http://127.0.0.1:8765/'>My bets</a></nav></header>
 <div id='stale' class='panel health fail' style='display:none'><b>&#10007; This page is out of date.</b> <span id='staleage'></span> The Mac may be asleep or offline, or the publish task stopped.</div><script>(function(){var t=Date.parse('2026-12-25T21:39:25Z');var h=(Date.now()-t)/36e5;if(h>13){var e=document.getElementById('stale');e.style.display='';document.getElementById('staleage').textContent='Last updated '+Math.round(h)+' hours ago.';}})();</script><div class='panel health fail'><b>&#10007; 11 of 36 checks need a look</b> <span class='small'>(checked 4:39 PM)</span><ul><li><b>collect</b>: last run exited with code 1</li><li><b>oddsapi-shop</b>: last run exited with code 1</li><li><b>refresh</b>: last run exited with code 1</li><li><b>snap</b>: crashed (Traceback in its latest log lines)</li><li><b>NQ ticks (v3)</b>: last run exited with code 1</li><li><b>gold ticks (CME)</b>: crashed (Traceback in its latest log lines)</li><li><b>MNQ backfill</b>: last run exited with code 1</li><li><b>new picks</b>: newest pick 2 days ago</li><li><b>published to claude.ai</b>: last published 31 h ago</li><li><b>Google Drive upload</b>: failed (ConnectionError)</li><li><b>GitHub Pages</b>: failed (RuntimeError)</li></ul></div>
 <div class='panel howto'><b>How to read this page:</b> <span class='pos'><b>green</b></span> is money made, <span class='neg'><b>red</b></span> is money lost. The model's picks are paper money only. A few weeks of results is mostly luck.</div>
@@ -1424,7 +1424,7 @@ min-height:64px;font-variant-numeric:tabular-nums}
 <li>This chat ran on Opus 5.5, not Fable.</li>
 </ul></section>
 </div></details></div><script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script><script type="module">{
-const FID = "154j4mWEUMGGdAK_p4A9r6Wd9XVSGr4Co", SNAP = Date.parse("2026-12-25T21:40:23Z"), DRIVE = "Google Drive";
+const FID = "154j4mWEUMGGdAK_p4A9r6Wd9XVSGr4Co", SNAP = Date.parse("2026-12-25T21:59:53Z"), DRIVE = "Google Drive";
 const line = document.getElementById("live");
 const CLS = {ok: "panel health ok", warn: "panel warn", small: "panel small"};
 const say = (cls, text) => { line.className = CLS[cls] || "panel"; line.textContent = text; line.hidden = false; };
